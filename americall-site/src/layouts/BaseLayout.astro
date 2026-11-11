@@ -5,7 +5,7 @@ import chivo700 from '@fontsource/chivo/files/chivo-latin-700-normal.woff2?url';
 import '../styles/global.css';
 import GlassPill from '../components/GlassPill.astro';
 import Footer from '../components/Footer.astro';
-import { site } from '../data/site';
+import { site, socialLinks } from '../data/site';
 
 interface Props {
 	title?: string;
@@ -26,7 +26,7 @@ const organization = {
 	url: site.url,
 	email: site.email,
 	logo: new URL('/images/americall-hero-eagle.png', site.url).href,
-	sameAs: [site.facebook],
+	sameAs: socialLinks.map((link) => link.href),
 };
 ---
 

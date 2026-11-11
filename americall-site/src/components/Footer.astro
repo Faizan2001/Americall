@@ -1,5 +1,5 @@
 ---
-import { footerPages, site } from '../data/site';
+import { footerPages, site, socialLinks } from '../data/site';
 import { photoCredits } from '../data/photos';
 
 const year = new Date().getFullYear();
@@ -33,7 +33,7 @@ const year = new Date().getFullYear();
 			<div>
 				<p class="footer__title t-small">Follow</p>
 				<ul role="list">
-					<li><a href={site.facebook} rel="noopener">Facebook</a></li>
+					{socialLinks.map((link) => <li><a href={link.href} rel="noopener">{link.label}</a></li>)}
 				</ul>
 			</div>
 		</div>

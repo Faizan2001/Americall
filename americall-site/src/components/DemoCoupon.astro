@@ -26,6 +26,9 @@ const control = 'bg-background aria-invalid:border-error aria-invalid:ring-3 ari
 const planNames = JSON.stringify(Object.fromEntries(packagePlans.map((plan) => [plan.slug, `${plan.name} (${plan.agents} agents)`])));
 
 const volumes = ['Under 100 appointments/mo', '100-500 appointments/mo', '500-1,000 appointments/mo', '1,000+/mo', 'Not sure yet'];
+
+/* Optional. Tells the team which platform or boosted post brought each demo request (CURRENT-GOAL.md scoreboard). */
+const foundUsOptions = ['Facebook', 'LinkedIn', 'X (Twitter)', 'Google search', 'A referral or someone I know', 'Other'];
 ---
 
 <section class:list={['chapter', 'ground-navy', 'demo', first && 'demo--first']} id="demo" data-tone="dark" aria-labelledby="demo-title">
@@ -86,6 +89,13 @@ const volumes = ['Under 100 appointments/mo', '100-500 appointments/mo', '500-1,
 							{volumes.map((v) => <NativeSelectOption value={v}>{v}</NativeSelectOption>)}
 						</NativeSelect>
 					</div>
+					<div class="field">
+						<Label for="demo-found-us" size="sm">Where did you find us?</Label>
+						<NativeSelect id="demo-found-us" name="foundUs" size="lg" class={control}>
+							<NativeSelectOption value="">Select one</NativeSelectOption>
+							{foundUsOptions.map((option) => <NativeSelectOption value={option}>{option}</NativeSelectOption>)}
+						</NativeSelect>
+					</div>
 					{/* A preference the team confirms, not a live booking. Dates and the time zone are set in the browser. */}
 					<fieldset class="booking" aria-describedby="booking-hint booking-msg" data-booking>
 						<legend class="booking__legend">Preferred demo time*</legend>
@@ -130,6 +140,7 @@ const volumes = ['Under 100 appointments/mo', '100-500 appointments/mo', '500-1,
 						<Textarea id="demo-message" name="message" rows="4" size="lg" class={`${control} resize-y`} data-prefill />
 					</div>
 					<button class="btn btn-primary form__submit" type="submit" data-submit>Send request</button>
+					<p class="form__note">We use these details to reply to you and set up your demo. <a href="/privacy/">Privacy</a></p>
 				</form>
 
 				<div class="success" tabindex="-1" data-form-success hidden>
@@ -228,6 +239,17 @@ const volumes = ['Under 100 appointments/mo', '100-500 appointments/mo', '500-1,
 		width: 100%;
 		min-height: 56px;
 		margin-top: 6px;
+	}
+
+	.form__note {
+		font-size: var(--step-small);
+		line-height: 1.45;
+		color: var(--ink-2);
+	}
+
+	.form__note a {
+		font-weight: 700;
+		text-underline-offset: 4px;
 	}
 
 	.success {

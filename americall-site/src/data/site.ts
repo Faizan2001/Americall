@@ -8,10 +8,21 @@ export const site = {
 	// Owner decision pending (UI Redesign build-plan Q6). The previous site already showed it.
 	showMailingAddress: true,
 	phone: '',
-	facebook: 'https://www.facebook.com/profile.php?id=61583101135869',
+	// The Page's username link (same Page as profile.php?id=61583101135869, checked 10 Nov 2026).
+	facebook: 'https://www.facebook.com/americallinc',
+	// Paste the company Page links here. An empty link stays hidden everywhere it would appear.
+	linkedin: '',
+	x: '',
 	description:
 		'Americall provides trained calling teams, appointment-setting support, campaign management, and call operations for U.S. service businesses.',
 };
+
+/* Footer, Contact page and search-engine data (sameAs). A link shows only once its URL is filled in above. */
+export const socialLinks = [
+	{ label: 'Facebook', href: site.facebook },
+	{ label: 'LinkedIn', href: site.linkedin },
+	{ label: 'X', href: site.x },
+].filter((link) => link.href);
 
 export const navItems = [
 	{ label: 'Services', href: '/services/' },
@@ -26,6 +37,7 @@ export const footerPages = [
 	{ label: 'Packages', href: '/#packages' },
 	{ label: 'FAQ', href: '/faq/' },
 	{ label: 'Contact', href: '/contact/' },
+	{ label: 'Privacy', href: '/privacy/' },
 ];
 
 /* Home "What we run" statement fields (UI Redesign/page-blueprints.md, Home §2). */
@@ -46,8 +58,8 @@ export const statements = [
 		ground: 'soft',
 	},
 	{
-		phrase: 'One account manager',
-		text: "Every client gets a dedicated account manager, access to the campaign's dialer and the Appointment Master Spreadsheet, so you can see every appointment.",
+		phrase: 'One point of contact',
+		text: "Every client gets a dedicated point of contact, access to the campaign's dialer and the Appointment Master Spreadsheet, so you can see every appointment.",
 		ground: 'navy',
 	},
 ] as const;
@@ -119,7 +131,7 @@ export const services = [
 		slug: 'admin-support',
 		title: 'Dedicated Administrative Support',
 		description:
-			"Every Americall client is assigned a dedicated account manager who serves as their primary point of contact throughout the campaign. From onboarding to ongoing operations, your account manager handles the administrative side of your campaign — coordinating between teams, managing reporting, tracking performance, and ensuring nothing falls through the cracks.\n\nYou'll be given direct access to agent, manager, and admin communication channels, your campaign's dialer, and the Appointment Master Spreadsheet — giving you full visibility into every moving part of your campaign at every stage. You focus on your business. We handle the rest.",
+			"Every Americall client is assigned a dedicated member of our campaign team who serves as their primary point of contact throughout the campaign. From onboarding to ongoing operations, your point of contact handles the administrative side of your campaign — coordinating between teams, managing reporting, tracking performance, and ensuring nothing falls through the cracks.\n\nYou'll be given direct access to agent, manager, and admin communication channels, your campaign's dialer, and the Appointment Master Spreadsheet — giving you full visibility into every moving part of your campaign at every stage. You focus on your business. We handle the rest.",
 	},
 ];
 
@@ -269,12 +281,12 @@ export const faqs = [
 	{
 		question: 'What information do I need to provide to get started?',
 		answer:
-			'You will work with a dedicated account manager who guides you through the process. Typically, we need details about your services, target audience, appointment qualification criteria, and any scripts or talking points you want agents to follow.',
+			'You will work with a dedicated point of contact on our campaign team who guides you through the process. Typically, we need details about your services, target audience, appointment qualification criteria, and any scripts or talking points you want agents to follow.',
 	},
 	{
 		question: 'Will I have a dedicated point of contact?',
 		answer:
-			'Yes. Every Americall client is assigned a dedicated account manager who oversees the campaign, monitors performance, and is available to answer questions or make adjustments as your needs evolve.',
+			'Yes. Every Americall client is assigned a dedicated point of contact on our campaign team who oversees the campaign, monitors performance, and is available to answer questions or make adjustments as your needs evolve. Momentum and larger packages also include a dedicated campaign manager.',
 	},
 	{
 		question: 'What services does Americall provide?',
@@ -304,12 +316,7 @@ export const faqs = [
 	{
 		question: 'Can I track campaign performance?',
 		answer:
-			'Absolutely. Your dedicated account manager provides regular performance updates and reporting. You can be given access to the campaign channel on Discord and your VoIP dialer admin dashboard, giving you visibility into call volumes, appointment rates, and campaign outcomes.',
-	},
-	{
-		question: 'What languages do your agents support?',
-		answer:
-			'Americall agents currently provide support in English and Spanish. If you have specific language requirements, speak with your account manager to discuss available options.',
+			'Absolutely. Your dedicated point of contact provides regular performance updates and reporting. You can be given access to the campaign channel on Discord and your VoIP dialer admin dashboard, giving you visibility into call volumes, appointment rates, and campaign outcomes.',
 	},
 ];
 
@@ -354,7 +361,9 @@ export const agents = [
 /*
  * Package comparison rows for the redesign (from servicePackages above).
  * Weekly numbers are shown as "targets" pending owner approval (build-plan Q2).
- * Client success manager vs account manager wording pending (build-plan Q5).
+ * "Account manager" is retired: the owner's term is "campaign manager" (30 Oct 2026). Copy calls every
+ * client's contact a "point of contact on our campaign team", because the Launch column below doesn't
+ * include a campaign manager. Whether Launch clients get one is still open (build-plan Q5).
  */
 export const packagePlans = [
 	{ slug: 'launch', name: 'Launch', agents: 2, summary: 'For testing the waters with a two-agent team.' },
@@ -370,7 +379,8 @@ export const packageRows: { label: string; values: [string, string, string, stri
 	{ label: 'Weekly appointment target', values: ['8 or more', '20 or more', '40 or more', '80 or more'] },
 	{
 		label: 'Appointment quality control',
-		values: ['Not included', 'Included, with agent KPI management', 'Dedicated, with agent KPI management', 'Dedicated manager for quality and agent KPIs'],
+		// Launch: the owner confirmed on 28 Oct 2026 that Launch clients also get QA, confirmation and live coaching.
+		values: ['Included', 'Included, with agent KPI management', 'Dedicated, with agent KPI management', 'Dedicated manager for quality and agent KPIs'],
 	},
 	{ label: 'Campaign manager', values: ['Not included', 'Dedicated', 'Dedicated', 'Dedicated campaign and lead manager'] },
 	{ label: 'Client success manager', values: ['Not included', 'Not included', 'Dedicated', 'Dedicated'] },
@@ -379,9 +389,9 @@ export const packageRows: { label: string; values: [string, string, string, stri
 /*
  * FAQ order by importance to a first-time buyer (indexes into faqs):
  * services, pricing, industries, how appointments arrive, point of contact,
- * commitment, time to launch, integrations, what to provide, tracking, languages.
+ * commitment, time to launch, integrations, what to provide, tracking.
  */
-export const faqOrder = [4, 0, 8, 6, 3, 1, 5, 7, 2, 9, 10];
+export const faqOrder = [4, 0, 8, 6, 3, 1, 5, 7, 2, 9];
 
 /* The five shown on the Home page, first one open. */
 export const homeFaqIndexes = [4, 0, 6, 3, 1];

@@ -80,6 +80,6 @@ All are inside the tasks above:
 | Q7 | Can you supply real agent photos (with written consent) and voice clips, so About can return? | About page |
 | Q8 | Which inbox receives the Formspree submissions, and who checks it? | R-14 |
 | Q9 | Add privacy-friendly analytics (Cloudflare Web Analytics) so you can see where demo requests come from? | R-03 |
-| Q10 | FAQ claims to confirm: "live in under two weeks", "English and Spanish", "healthcare providers", the Discord campaign channel. | R-11 |
+| Q10 | FAQ claims to confirm: "live in under two weeks", "English and Spanish", "healthcare providers", the Discord campaign channel. **2026-11-10: Faizan confirmed "English and Spanish" (and inbound call handling, scrubbed lead lists); the rest are still open.** | R-11 |
 | Q11 | Is the dialer/CRM list (VICI Dialer, Calltools, ReadyMode, GoHighLevel, Salesforce, HubSpot, Zoho CRM) current? | R-06 |
 | Q12 | Is "quality assurance checks the appointment, then it is confirmed with the prospect" the real confirmation step? | R-07 |
