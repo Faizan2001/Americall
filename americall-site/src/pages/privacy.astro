@@ -1,0 +1,170 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+
+/*
+ * Plain-language notice, written from what the site does today (checked 2026-11-10, P1-042):
+ * the demo form posts to Formspree; after a send, localStorage keeps { sentAt, slot } so the form
+ * isn't sent twice; no cookies (no Set-Cookie on the live site); no analytics or ad pixels; fonts are
+ * self-hosted; Cloudflare Pages hosts the site and adds its email-protection script.
+ * Update this page before adding analytics, a Meta Pixel, a new form field or another form service.
+ * The owner reviews it before release. It makes no claim about any particular law.
+ */
+const updated = '10 November 2026';
+const mail = `mailto:${site.email}`;
+---
+
+<BaseLayout title="Privacy" description="How Americall handles the details you send through this website.">
+	<section class="chapter ground-navy pv-head" data-tone="dark" aria-labelledby="pv-title">
+		<div class="wrap pv-head__inner">
+			<h1 class="t-display" id="pv-title">Privacy</h1>
+			<p class="t-lead">How we handle the details you send us through this website.</p>
+			<p class="t-small ink-2">Last updated {updated}.</p>
+		</div>
+	</section>
+
+	<section class="chapter ground-white pv" data-tone="light" aria-label="Privacy notice">
+		<div class="wrap">
+			<ul class="pv__list" role="list">
+				<li class="pv__row grid-12">
+					<h2 class="t-lead pv__q">Who we are</h2>
+					<div class="t-body pv__a">
+						{/* site.name already ends with a full stop ("Americall, Inc."), as in the footer's copyright line. */}
+						<p>This website belongs to {site.name} Email us at <a href={mail}>{site.email}</a>.</p>
+						{site.showMailingAddress && <p>Mailing address (mail only, no walk-in office): {site.mailingAddress}</p>}
+					</div>
+				</li>
+				<li class="pv__row grid-12">
+					<h2 class="t-lead pv__q">What we collect</h2>
+					<div class="t-body pv__a">
+						<p>
+							What you type into the demo request form: your name, job title, company, business email, phone
+							number, monthly appointment volume, preferred demo date, time and time zone, and your
+							message.
+						</p>
+					</div>
+				</li>
+				<li class="pv__row grid-12">
+					<h2 class="t-lead pv__q">How we use it</h2>
+					<div class="t-body pv__a">
+						<p>To reply to your request, set up your demo call and talk with you about a campaign, by email or phone.</p>
+						<p>We don't sell your details or share them with other businesses for their marketing.</p>
+					</div>
+				</li>
+				<li class="pv__row grid-12">
+					<h2 class="t-lead pv__q">Services that handle it for us</h2>
+					<div class="t-body pv__a">
+						<p>Formspree receives the form, emails it to our team and keeps a copy in our Formspree account.</p>
+						<p>
+							Cloudflare hosts this website. Like any web host, it handles technical details such as your IP address
+							and browser type to deliver pages and keep the site secure. It also adds a small script that hides our
+							email address from spam bots.
+						</p>
+					</div>
+				</li>
+				<li class="pv__row grid-12">
+					<h2 class="t-lead pv__q">Cookies and tracking</h2>
+					<div class="t-body pv__a">
+						<p>
+							This website doesn't set cookies and doesn't use analytics or advertising trackers. Its fonts load from
+							this site, not from another company.
+						</p>
+						<p>
+							After you send the form, your browser keeps a small note of when you sent it and the demo time you
+							picked, so the form isn't sent twice. The note stays on your device. Clearing this site's data in your
+							browser removes it.
+						</p>
+					</div>
+				</li>
+				<li class="pv__row grid-12">
+					<h2 class="t-lead pv__q">How long we keep it</h2>
+					<div class="t-body pv__a">
+						<p>As long as we need it to handle your request and any work we do together. You can ask us to delete it at any time.</p>
+					</div>
+				</li>
+				<li class="pv__row grid-12">
+					<h2 class="t-lead pv__q">Your choices</h2>
+					<div class="t-body pv__a">
+						<p>
+							Email <a href={mail}>{site.email}</a> to see, correct or delete the details you sent us, or to ask us to
+							stop contacting you.
+						</p>
+					</div>
+				</li>
+				<li class="pv__row grid-12">
+					<h2 class="t-lead pv__q">Changes</h2>
+					<div class="t-body pv__a">
+						<p>If we change how we handle your details, we'll update this page and the date at the top.</p>
+					</div>
+				</li>
+			</ul>
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	.pv-head {
+		padding-top: calc(var(--pill-clearance) + 24px);
+	}
+
+	.pv-head__inner {
+		display: grid;
+		gap: 16px;
+		justify-items: start;
+	}
+
+	.pv-head__inner .t-lead {
+		max-width: 36ch;
+		margin-top: 8px;
+	}
+
+	/* Same hairline rows as Why Americall on Services, on white: question left, answer right. */
+	.pv {
+		--rule: color-mix(in srgb, var(--color-navy) 14%, transparent);
+	}
+
+	.pv__list {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border-top: 1px solid var(--rule);
+	}
+
+	.pv__row {
+		row-gap: 10px;
+		padding-block: 28px;
+		border-bottom: 1px solid var(--rule);
+	}
+
+	.pv__q {
+		grid-column: 1 / -1;
+		font-weight: 700;
+	}
+
+	.pv__a {
+		grid-column: 1 / -1;
+		display: grid;
+		gap: 12px;
+		max-width: 62ch;
+		overflow-wrap: anywhere;
+	}
+
+	.pv__a a {
+		font-weight: 700;
+		text-underline-offset: 4px;
+	}
+
+	@media (min-width: 768px) {
+		.pv__row {
+			padding-block: 40px;
+		}
+
+		.pv__q {
+			grid-column: 1 / span 5;
+		}
+
+		.pv__a {
+			grid-column: 7 / span 6;
+		}
+	}
+</style>
