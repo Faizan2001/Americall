@@ -26,6 +26,7 @@ export const footerPages = [
 	{ label: 'Packages', href: '/#packages' },
 	{ label: 'FAQ', href: '/faq/' },
 	{ label: 'Contact', href: '/contact/' },
+	{ label: 'Privacy', href: '/privacy/' },
 ];
 
 /* Home "What we run" statement fields (UI Redesign/page-blueprints.md, Home §2). */
