@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import { faqOrder, faqs, slugify } from '../data/site';
 
 interface Props {
@@ -15,14 +16,15 @@ const QuestionTag = headingLevel === 'h1' ? 'h2' : 'h3';
 ---
 
 <section
-	class:list={['chapter', 'ground-white', 'faq', headingLevel === 'h1' && 'faq--first']}
+	class:list={['chapter', 'ground-soft', 'faq', headingLevel === 'h1' && 'faq--first']}
 	data-tone="light"
 	aria-labelledby="faq-title"
 >
 	<div class="wrap faq__inner">
 		<div class="faq__intro">
-			<Heading class="t-head" id="faq-title">Questions, answered</Heading>
-			{showAllLink && <a class="text-link" href="/faq/">All questions</a>}
+			<Heading class="t-head" id="faq-title">{headingLevel === 'h1' ? 'Frequently asked questions' : 'Common questions'}</Heading>
+			{headingLevel === 'h1' && <p class="ink-2">Need help planning your campaign? <a class="text-link" href="/contact/">Talk to our team</a></p>}
+			{showAllLink && <a class="text-link" href="/faq/">View all FAQs <Icon name="right" /></a>}
 		</div>
 		<div class="faq__list" data-faq>
 			{
@@ -49,7 +51,8 @@ const QuestionTag = headingLevel === 'h1' ? 'h2' : 'h3';
 	}
 
 	.faq--first {
-		padding-top: calc(var(--pill-clearance) + 24px);
+		padding-top: calc(var(--pill-clearance) + var(--chapter-pad));
+		background: var(--color-soft);
 	}
 
 	.faq__inner {
@@ -65,11 +68,14 @@ const QuestionTag = headingLevel === 'h1' ? 'h2' : 'h3';
 	}
 
 	.faq__list {
-		border-top: 1px solid var(--rule);
+		display:grid;
+		gap:10px;
 	}
 
 	.qa {
-		border-bottom: 1px solid var(--rule);
+		background:white;
+		border-radius:16px;
+		padding-inline:clamp(16px, 2vw, 30px);
 		/* Deep links (/faq/#question) land below the fixed pill. */
 		scroll-margin-top: var(--pill-clearance);
 	}
@@ -80,7 +86,7 @@ const QuestionTag = headingLevel === 'h1' ? 'h2' : 'h3';
 		justify-content: space-between;
 		gap: 20px;
 		min-height: 64px;
-		padding-block: 20px;
+		padding-block: 15px;
 		cursor: pointer;
 		list-style: none;
 		touch-action: manipulation;
@@ -94,18 +100,20 @@ const QuestionTag = headingLevel === 'h1' ? 'h2' : 'h3';
 
 	.qa__q {
 		margin: 0;
-		font-size: var(--step-lead);
+		font-size: clamp(1.05rem, 1.44vw, 1.25rem);
 		font-weight: 700;
 		line-height: 1.3;
 	}
 
+	.qa[open] .qa__icon { border-color: var(--color-red); background: var(--color-red); }
+	.qa[open] .qa__icon::before, .qa[open] .qa__icon::after { background: white; }
 	/* Plus that turns into a minus when open. */
 	.qa__icon {
 		position: relative;
 		flex: 0 0 auto;
-		width: 36px;
-		height: 36px;
-		border: 1px solid var(--color-input);
+		width: 34px;
+		height: 34px;
+		background:var(--color-soft);
 		border-radius: 50%;
 		transition:
 			background-color 160ms ease,
@@ -141,6 +149,7 @@ const QuestionTag = headingLevel === 'h1' ? 'h2' : 'h3';
 	}
 
 	.qa__a p {
+		color: var(--ink-2);
 		max-width: 62ch;
 	}
 
@@ -178,7 +187,7 @@ const QuestionTag = headingLevel === 'h1' ? 'h2' : 'h3';
 	@media (min-width: 768px) {
 		.qa__summary {
 			min-height: 76px;
-			padding-block: 24px;
+			padding-block: 18px;
 		}
 
 		.qa__a {
@@ -187,9 +196,9 @@ const QuestionTag = headingLevel === 'h1' ? 'h2' : 'h3';
 	}
 
 	/* Side by side only where the list keeps room for one-line questions. */
-	@media (min-width: 1280px) {
+	@media (min-width: 1024px) {
 		.faq__inner {
-			grid-template-columns: 1fr 2fr;
+			grid-template-columns: minmax(310px, 1fr) 1.65fr;
 			gap: 64px;
 		}
 
@@ -205,12 +214,21 @@ const QuestionTag = headingLevel === 'h1' ? 'h2' : 'h3';
 			transition: none;
 		}
 	}
+	.faq__intro .text-link {gap:9px;}
+	@media(max-width:767px) {
+		.faq:not(.faq--first) {padding-block:38px;}
+		.faq__inner {gap:18px;}
+		.faq__intro {gap:2px;}
+		.qa__q {font-size:1rem;}
+		.qa__summary {gap:12px;}
+		.qa__icon {width:30px;height:30px;}
+	}
 </style>
 
 <script>
 	/* Open the question a link points to (for example /faq/#what-pricing-plans-does-americall-offer). */
 	const openFromHash = () => {
-		const id = decodeURIComponent(window.location.hash.slice(1));
+		const id = window.location.hash.slice(1);
 		if (!id) return;
 		const target = document.getElementById(id);
 		if (target instanceof HTMLDetailsElement) {

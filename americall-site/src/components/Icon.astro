@@ -1,0 +1,41 @@
+---
+import solar from '@tabler/icons/outline/solar-panel-2.svg?raw';
+import roofing from '@tabler/icons/outline/home-2.svg?raw';
+import hvac from '@tabler/icons/outline/snowflake.svg?raw';
+import estate from '@tabler/icons/outline/building-estate.svg?raw';
+import tools from '@tabler/icons/outline/tools.svg?raw';
+import arrow from '@tabler/icons/outline/arrow-up-right.svg?raw';
+import down from '@tabler/icons/outline/arrow-down.svg?raw';
+import headset from '@tabler/icons/outline/headset.svg?raw';
+import chart from '@tabler/icons/outline/chart-line.svg?raw';
+import screen from '@tabler/icons/outline/device-desktop.svg?raw';
+import users from '@tabler/icons/outline/users.svg?raw';
+import calendar from '@tabler/icons/outline/calendar-check.svg?raw';
+import check from '@tabler/icons/outline/phone-check.svg?raw';
+
+import clock from '@tabler/icons/outline/clock.svg?raw';
+import right from '@tabler/icons/outline/arrow-right.svg?raw';
+import left from '@tabler/icons/outline/arrow-left.svg?raw';
+import next from '@tabler/icons/outline/chevron-right.svg?raw';
+import previous from '@tabler/icons/outline/chevron-left.svg?raw';
+import tick from '@tabler/icons/outline/check.svg?raw';
+import time from '@tabler/icons/outline/calendar-time.svg?raw';
+import mail from '@tabler/icons/outline/mail.svg?raw';
+import user from '@tabler/icons/outline/user.svg?raw';
+import building from '@tabler/icons/outline/building.svg?raw';
+import phone from '@tabler/icons/outline/phone.svg?raw';
+import globe from '@tabler/icons/outline/globe.svg?raw';
+import facebook from '@tabler/icons/outline/brand-facebook.svg?raw';
+import checks from '@tabler/icons/outline/checks.svg?raw';
+import shield from '@tabler/icons/outline/shield-check.svg?raw';
+import chevron from '@tabler/icons/outline/chevron-down.svg?raw';
+import group from '@tabler/icons/outline/users-group.svg?raw';
+
+const icons = { clock, right, left, next, previous, tick, time, mail, user, building, phone, globe, facebook, checks, shield, chevron, group, solar, roofing, hvac, 'real-estate': estate, 'home-improvement': tools, arrow, down, headset, chart, screen, users, calendar, check };
+interface Props { name: keyof typeof icons }
+---
+<span aria-hidden="true" set:html={icons[Astro.props.name]}></span>
+<style>
+	span { display: inline-flex; flex: none; }
+	span :global(svg) { width: var(--icon, 1.2em); height: var(--icon, 1.2em); stroke-width: 1.75; }
+</style>

@@ -1,0 +1,343 @@
+---
+import { industries } from '../data/site';
+import Icon from './Icon.astro';
+---
+<section class="chapter ground-navy film" aria-labelledby="hero-title">
+	<div class="scenes" aria-hidden="true">
+		<picture>
+			<source media="(max-aspect-ratio: 4/5)" srcset="/motion/hd1/solar-mobile.webp" />
+			<img width="1920" height="1080" src="/motion/hd1/solar.webp" alt="" fetchpriority="high" />
+		</picture>
+		{industries.map(({slug}, i) => (
+			<video data-trade={slug} class:list={[i === 0 && 'current']} muted playsinline preload="none" disablepictureinpicture></video>
+		))}
+	</div>
+	<div class="wrap film__inner">
+		<div class="pitch">
+			<p class="intro"><span aria-hidden="true">{[6,14,9,22,30,16,24,11,17,7].map(height => <i style={{height: height+'px'}} />)}</span>100+ clients served</p>
+			<h1 id="hero-title">We book qualified<br /> sales appointments.</h1>
+			<p class="description">Our agents qualify leads by phone for U.S. solar, roofing and other service businesses. Your reps get confirmed visits, notes and call recordings.</p>
+			<div class="actions">
+				<a class="btn btn-primary" href="/contact/">Request a free demo <Icon name="arrow" /></a>
+				<a class="btn learn" href="#how-it-works">How it works <Icon name="down" /></a>
+			</div>
+		</div>
+		<div class="controls" hidden>
+			<span class="active-trade" aria-hidden="true">{industries[0].name}</span>
+			<div role="group" aria-label="Choose a background video" class="trades">
+				{industries.map(({slug, name}, i) => (
+					<button type="button" aria-label={name} aria-pressed={i === 0 ? 'true' : 'false'}>
+						<Icon name={slug} /><span class="trade-name">{name}</span>
+					</button>
+				))}
+			</div>
+			<button type="button" class="toggle" aria-label="Play background videos">
+				<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+					<path class="play" d="M5 3 17 10 5 17Z" />
+					<path class="pause" d="M5 3h3v14H5zM12 3h3v14h-3z" />
+				</svg>
+			</button>
+		</div>
+	</div>
+</section>
+<script>
+	const hero = document.querySelector<HTMLElement>('.film')!;
+	const poster = hero.querySelector('img')!;
+	const clips = Array.from(hero.querySelectorAll('video'));
+	const buttons = Array.from(hero.querySelectorAll<HTMLButtonElement>('.trades button'));
+	const controls = hero.querySelector<HTMLElement>('.controls')!;
+	const activeName = hero.querySelector<HTMLElement>('.active-trade')!;
+	const toggle = hero.querySelector<HTMLButtonElement>('.toggle')!;
+	const narrow = matchMedia('(max-aspect-ratio: 4/5)');
+	const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+	type Connection = EventTarget & { saveData?: boolean };
+	const connection = (navigator as Navigator & { connection?: Connection }).connection;
+	const preferStill = () => reduce.matches || connection?.saveData;
+	let enabled = !preferStill();
+	let visible = false;
+	let active = 0;
+	const supportsWebM = !!clips[0].canPlayType('video/webm; codecs="vp9"');
+	let useWebM = supportsWebM && !clips[0].canPlayType('video/mp4; codecs="avc1.640029"');
+	let decodeTimer: number | undefined;
+
+	function path(clip: HTMLVideoElement) {
+		return '/motion/hd1/' + clip.dataset.trade + (narrow.matches ? '-mobile' : '');
+	}
+
+	function prepare(clip: HTMLVideoElement) {
+		if (clip.error && clip !== clips[active]) return;
+		if (clip.hasAttribute('src')) {
+			// Seek before the loop wraps, while the current scene is still playing.
+			if (clip.ended) clip.currentTime = 0;
+			return;
+		}
+		clip.classList.add('pending');
+		clip.preload = 'auto';
+		clip.src = path(clip) + (useWebM ? '.webm' : '.mp4');
+	}
+
+	function canRun() {
+		return enabled && visible && !document.hidden;
+	}
+
+	function showStill(clip: HTMLVideoElement) {
+		clip.classList.remove('pending');
+		clip.poster = path(clip) + '.webp';
+		clip.removeAttribute('src');
+		clip.load();
+	}
+
+	// A decoder can fail even after the browser has accepted the file.
+	// Use the same resolution for both codecs. A slow network only changes startup time.
+	function recover(clip: HTMLVideoElement) {
+		if (clip !== clips[active] || !canRun() || !clip.hasAttribute('src')) return;
+		if (supportsWebM && !clip.src.endsWith('.webm') && clip.error) useWebM = true;
+		else enabled = false;
+		showStill(clip);
+		sync();
+	}
+
+	// Abandon partial speculative loads. Preserve completed clips so the second
+	// rotation can seek locally, and preserve the visible frame on pause.
+	function cancelUnused() {
+		for (const clip of clips) {
+			if (clip === clips[active] || clip.classList.contains('previous') || !clip.hasAttribute('src')) continue;
+			if (clip.buffered.length && clip.buffered.end(clip.buffered.length - 1) >= clip.duration - .1) continue;
+			clip.removeAttribute('src');
+			clip.load();
+		}
+	}
+
+	function sync(userInitiated = false) {
+		window.clearTimeout(decodeTimer);
+		const clip = clips[active];
+		toggle.classList.toggle('running', enabled);
+		toggle.setAttribute('aria-label', enabled ? 'Pause background videos' : 'Play background videos');
+		if (!canRun()) {
+			clip.pause();
+			cancelUnused();
+			return;
+		}
+		// Give the initial image, text and controls priority over the first media request.
+		if (!userInitiated && !poster.complete && active === 0 && !clip.src) return;
+		prepare(clip);
+		// A preloaded scene can fail before it becomes the active scene.
+		if (clip.error) return recover(clip);
+		clip.muted = true;
+		const startedAt = clip.currentTime;
+		decodeTimer = window.setTimeout(() => {
+			if (clip.currentTime <= startedAt + .1) recover(clip);
+		}, 18000);
+		const source = clip.src;
+		clip.play().catch(error => {
+			if (clip !== clips[active] || clip.src !== source || error.name === 'AbortError') return;
+			if (clip.error) return recover(clip);
+			if (error.name === 'NotSupportedError' && supportsWebM && !useWebM) {
+				useWebM = true;
+				showStill(clip);
+				return sync();
+			}
+			enabled = false;
+			showStill(clip);
+			sync();
+		});
+	}
+
+	function select(index: number, userInitiated = false) {
+		const old = clips[active];
+		if (active !== index) {
+			old.pause();
+			hero.querySelector('.previous')?.classList.remove('previous');
+			old.classList.replace('current', 'previous');
+			buttons[active].setAttribute('aria-pressed', 'false');
+		}
+		active = index;
+		if (userInitiated) cancelUnused();
+		activeName.textContent = buttons[index].getAttribute('aria-label');
+		const clip = clips[index];
+		if (!enabled) showStill(clip);
+		else if (userInitiated && clip.readyState < 2) clip.poster = path(clip) + '.webp';
+		else if (clip.currentTime) clip.currentTime = 0;
+		clip.classList.add('current');
+		buttons[index].style.removeProperty('--played');
+		buttons[index].setAttribute('aria-pressed', 'true');
+		sync(userInitiated);
+	}
+
+	clips.forEach((clip, i) => {
+		const next = (i + 1) % clips.length;
+		buttons[i].addEventListener('click', () => select(i, true));
+		clip.addEventListener('loadeddata', () => {
+			if (clip.readyState >= 2) clip.classList.remove('pending');
+		});
+		clip.addEventListener('playing', () => {
+			if (i !== active || !canRun()) return clip.pause();
+			clip.classList.remove('pending');
+		});
+		clip.addEventListener('error', () => recover(clip));
+		clip.addEventListener('timeupdate', () => {
+			if (i !== active || !clip.duration) return;
+			if (!clip.paused && clip.currentTime > .2 && clip.readyState >= 3) window.clearTimeout(decodeTimer);
+			buttons[i].style.setProperty('--played', String(clip.currentTime / clip.duration));
+			// Never compete with the playing scene. Warm only one upcoming video.
+			const buffered = clip.buffered;
+			if (canRun() && clip.currentTime > 1 && buffered.length &&
+				buffered.end(buffered.length - 1) >= clip.duration - .1) {
+				prepare(clips[next]);
+			}
+		});
+		clip.addEventListener('waiting', () => {
+			if (i !== active || !canRun() || clip.currentTime <= .2 || clip.seeking) return;
+			window.clearTimeout(decodeTimer);
+			const stalledAt = clip.currentTime;
+			decodeTimer = window.setTimeout(() => {
+				if (clip.currentTime <= stalledAt + .1) recover(clip);
+			}, 18000);
+		});
+		clip.addEventListener('ended', () => {
+			if (enabled && i === active) select(next);
+		});
+	});
+	toggle.addEventListener('click', () => { enabled = !enabled; sync(true); });
+	document.addEventListener('visibilitychange', () => sync());
+	poster.addEventListener('load', () => sync());
+	poster.addEventListener('error', () => sync());
+	reduce.addEventListener('change', () => { if (reduce.matches) { enabled = false; sync(); } });
+	connection?.addEventListener?.('change', () => {
+		if (connection.saveData) { enabled = false; sync(); }
+	});
+	narrow.addEventListener('change', () => {
+		for (const clip of clips) {
+			clip.classList.remove('previous', 'pending');
+			clip.removeAttribute('src');
+			clip.removeAttribute('poster');
+			clip.load();
+		}
+		select(active);
+	});
+	new IntersectionObserver(([entry]) => {
+		visible = entry.isIntersecting;
+		sync();
+	}).observe(hero);
+	select(0);
+	controls.hidden = false;
+</script>
+<style>
+	.film { padding-block: 0; isolation: isolate; }
+	.scenes, .scenes img, video, .scenes::after { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 63% center; }
+	.scenes { z-index: -1; overflow: hidden; }
+	video { opacity: 0; }
+	video.previous { opacity: 1; }
+	.scenes video.pending { opacity: 0; transition: none; }
+	video.current { z-index: 1; opacity: 1; transition: opacity .5s ease; }
+	.scenes::after {
+		content: '';
+		z-index: 2;
+		background: linear-gradient(90deg, rgb(3 20 41 / .91), rgb(3 22 45 / .75) 44%, rgb(3 22 45 / .58) 59%, rgb(3 18 36 / .07) 82%),
+			linear-gradient(180deg, rgb(2 16 35 / .87), transparent 31%, transparent 61%, rgb(2 16 35 / .94));
+	}
+	.film__inner {
+		min-height: clamp(655px, 83svh, 900px);
+		padding-block: calc(115px + env(safe-area-inset-top)) 40px;
+		display: grid;
+		grid-template-rows: 1fr minmax(58px, auto);
+		grid-template-columns: minmax(0,1fr);
+		gap: 32px;
+	}
+	.pitch { align-self: center; padding-block: 32px; }
+	.intro, .intro span, .actions, .controls, .trades, button { display: flex; align-items: center; }
+	.intro { gap: 14px; font-size: .98rem; font-weight: 700; }
+	.intro span { gap: 2px; }
+	.intro i { width: 3px; border-radius: 3px; background: #ff4551; }
+	h1 {
+		font-size: clamp(2.65rem, 5.08vw, 5.6rem);
+		line-height: 1.065;
+		letter-spacing: -.047em;
+		font-weight: 720;
+		margin-block: 22px 24px;
+	}
+	.description { max-width: 52ch; font-size: clamp(1.08rem, 1.32vw, 1.3rem); color: #f0f4fa; line-height: 1.55; }
+	.actions { margin-top: 34px; gap: 16px; flex-wrap: wrap; }
+	.actions a { gap: 16px; }
+	.learn, .toggle { border: 1px solid #ffffff96; background: #071c3626; }
+	.learn:hover, .toggle:hover { background: #ffffff26; }
+	.controls { justify-content: space-between; gap: 30px; }
+	.active-trade, .controls[hidden], .running .play, .toggle:not(.running) .pause { display: none; }
+	button { cursor: pointer; color: white; justify-content: center; }
+	.toggle { width: 48px; height: 48px; border-radius: 50%; flex: none; }
+	.trades { flex: 1; gap: clamp(14px, 2.5vw, 44px); max-width: 1030px; }
+	.trades button {
+		--icon: 25px;
+		position: relative;
+		font-weight: 650;
+		font-size: clamp(.88rem, 1.14vw, 1.08rem);
+		white-space: nowrap;
+		gap: 10px;
+		flex: 1;
+		justify-content: flex-start;
+		padding-block: 10px 18px;
+		color: #e4ebf3;
+		border-bottom: 2px solid #ffffff59;
+		transition: color .2s, border-color .2s;
+	}
+	.trades button:last-child { flex: 1.25; }
+	.trades button:is([aria-pressed=true], :hover) { color: white; border-color: #fff; }
+	.trades button[aria-pressed=true]::after {
+		content: ''; position: absolute; inset: auto 0 -2px; height: 3px; background: #ff3946;
+		transform: scaleX(var(--played, 0)); transform-origin: left; transition: transform .25s linear;
+	}
+	@media (max-width: 959px) {
+		.film__inner { padding-top: calc(90px + env(safe-area-inset-top)); }
+		.trades { gap: 16px; }
+		.trades button { justify-content: center; --icon: 22px; }
+		.trades button:last-child { white-space: normal; }
+	}
+	@media (max-width: 900px), (max-aspect-ratio: 4/5) {
+		.scenes::after { background: linear-gradient(180deg, rgb(2 17 35 / .93), rgb(3 18 34 / .25) 20%, rgb(3 20 39 / .78) 41%, rgb(2 16 35 / .97)); }
+		.film__inner { min-height: clamp(650px, 92svh, 950px); padding-block: calc(146px + env(safe-area-inset-top)) max(24px, env(safe-area-inset-bottom)); gap: 22px; }
+		.pitch { align-self: end; padding-block: 18px; }
+		h1 { font-size: min(13vw, clamp(1.675rem, 8.95vw, 4rem)); margin-block: 16px 18px; line-height: 1.1; }
+		.intro { font-size: .86rem; gap: 10px; }
+		.description { font-size: 1.02rem; }
+		.actions { gap: 10px; margin-top: 24px; flex-wrap: wrap; }
+		.actions a { min-height: 50px; padding-inline: 13px; gap: 7px; font-size: .9rem; }
+		.controls, .trades { gap: 12px; }
+		.trades button { padding-block: 12px; gap: 8px; justify-content: center; }
+		.trades button, .trades button:last-child { flex: 1; height: 50px; }
+		.trade-name { display: none; }
+		.controls { position: relative; }
+		.active-trade { display: block; font-size: .875rem; font-weight: 700; position: absolute; bottom: 100%; }
+		.toggle { width: 44px; height: 44px; }
+	}
+	@media (min-width: 901px) and (min-aspect-ratio: 4/5) {
+		.description { max-width: min(52ch, 48vw); }
+		.trades button { white-space: normal; text-align: left; line-height: 1.3; }
+	}
+	@media (max-width: 480px) {
+		.controls, .trades { gap: 6px; }
+		.trades button { --icon: 23px; }
+	}
+	@media (max-width: 405px) {
+		.actions { gap: 6px; }
+		.actions :global(svg) { display: none; }
+		.actions a { padding-inline: 12px; }
+		.intro { font-size: .77rem; }
+		.controls, .trades { gap: 3px; }
+		.actions a { padding-inline: 8px; font-size: .85rem; }
+	}
+	@media (max-height: 740px) and (max-width: 900px) {
+		.scenes::after { background: linear-gradient(#021123f5, #03142770 17%, #031427cc 30%, #021023fa); }
+		.film__inner { min-height: min(100svh, 680px); padding-block: calc(132px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-bottom)); }
+		.description { font-size: 1rem; }
+	}
+	@media (min-width: 901px) and (max-width: 1140px) {
+		.trades { gap: 10px; }
+		.trades button { white-space: normal; text-align: left; gap: 6px; }
+	}
+	@media (max-height: 500px) and (orientation: landscape) {
+		.film__inner { padding-top: calc(78px + env(safe-area-inset-top)); }
+		.pitch { padding-block: 12px 18px; }
+		h1 { font-size: min(13vw, clamp(2rem, 5vw, 3rem)); }
+		.scenes::after { background: linear-gradient(90deg, #031427f2, #031427b8 72%, #03142780); }
+	}
+</style>

@@ -10,7 +10,7 @@ import { site } from '../data/site';
  * Update this page before adding analytics, a Meta Pixel, a new form field or another form service.
  * The owner reviews it before release. It makes no claim about any particular law.
  */
-const updated = '10 November 2026';
+const updated = '28 December 2026';
 const mail = `mailto:${site.email}`;
 ---
 
@@ -38,9 +38,9 @@ const mail = `mailto:${site.email}`;
 					<h2 class="t-lead pv__q">What we collect</h2>
 					<div class="t-body pv__a">
 						<p>
-							What you type into the demo request form: your name, job title, company, business email, phone
-							number, monthly appointment volume, preferred demo date, time and time zone, and your
-							message.
+							The demo form collects your name, job title, company, business email, phone
+							number, monthly appointment volume, preferred demo date, time and time zone, where you found us, and your
+							message. If you follow a pricing or industry link, the form includes that selection.
 						</p>
 					</div>
 				</li>
@@ -55,6 +55,7 @@ const mail = `mailto:${site.email}`;
 					<h2 class="t-lead pv__q">Services that handle it for us</h2>
 					<div class="t-body pv__a">
 						<p>Formspree receives the form, emails it to our team and keeps a copy in our Formspree account.</p>
+						<p>Our team receives a scheduling link with your name, company, email, phone, message and chosen time. If we open it, Google Calendar receives those details to prepare an event.</p>
 						<p>
 							Cloudflare hosts this website. Like any web host, it handles technical details such as your IP address
 							and browser type to deliver pages and keep the site secure. It also adds a small script that hides our
@@ -70,8 +71,8 @@ const mail = `mailto:${site.email}`;
 							this site, not from another company.
 						</p>
 						<p>
-							After you send the form, your browser keeps a small note of when you sent it and the demo time you
-							picked, so the form isn't sent twice. The note stays on your device. Clearing this site's data in your
+							If local storage is available, after you send the form your browser keeps a small note of when you sent it and the demo time you
+							picked, so the form isn't sent twice. The note stays in this browser until cleared, so others using the same browser may see the preferred time. Clearing this site's data in your
 							browser removes it.
 						</p>
 					</div>

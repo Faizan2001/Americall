@@ -1,284 +1,65 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Packages from '../components/Packages.astro';
-import DemoCoupon from '../components/DemoCoupon.astro';
+import IndustryLines from '../components/IndustryLines.astro';
+import Icon from '../components/Icon.astro';
 import { services, whyAmericallCards } from '../data/site';
-import { photoCredits } from '../data/photos';
-const servicePhoto = photoCredits.find((photo) => photo.slug === 'residential-solar')!;
 
-/* Short display headings (full titles break the two-line headline rule). */
-const shortTitles: Record<string, string> = {
-	'dialer-crm': 'Dialers and CRMs',
-	'agent-training': 'Recruiting and training',
-	'campaign-management': 'Campaign management',
-	'admin-support': 'Account support',
-};
 ---
-
-<BaseLayout
-	title="Services"
-	description="Dialer and CRM setup, agent recruitment and training, campaign management and dedicated account support from Americall."
->
-	<section class="chapter ground-navy svc-hero" data-tone="dark" aria-labelledby="svc-title">
-		<div class="wrap svc-hero__inner">
-			<h1 class="t-display" id="svc-title">What we do</h1>
-			<div class="svc-hero__side">
-				<p class="t-lead">
-					Four services, one team: agent recruitment and training, dialer and CRM setup, campaign management and account
-					support.
-				</p>
-				<a class="btn btn-primary" href="/contact/">Request a demo</a>
-			</div>
-			<figure class="svc-photo">
-				<div class="media-frame">
-					<picture>
-						{/* The large file only goes to wide screens, so phones never download it. */}
-						<source
-							media="(min-width: 1024px)"
-							srcset={`${servicePhoto.file} 1200w, ${servicePhoto.file.replace('.webp', '-large.webp')} 1800w`}
-							sizes="(min-width: 1440px) 1376px, 100vw"
-						/>
-						<img
-							src={servicePhoto.file}
-							srcset={`${servicePhoto.file.replace('.webp', '-small.webp')} 640w, ${servicePhoto.file} 1200w`}
-							sizes="100vw"
-							width="1200"
-							height="674"
-							alt={servicePhoto.alt}
-							fetchpriority="high"
-						/>
-					</picture>
-				</div>
-				<figcaption class="t-small">
-					Calling support for solar, roofing, HVAC, real estate and home improvement.
-					<span>Industry photo by <a href={servicePhoto.source}>{servicePhoto.author}</a>.</span>
-				</figcaption>
-			</figure>
-		</div>
-	</section>
-
-	{/* One white band of hairline rows: title left, detail right. Replaces four alternating, mirrored colour bands. */}
-	<section class="chapter ground-white svc-list" data-tone="light" aria-label="Our services">
+<BaseLayout title="Calling Services and Appointment Setting Packages" description="Dialer and CRM setup, agent recruitment and training, campaign management and dedicated account support from Americall.">
+	<section class="chapter ground-navy svc-hero" aria-labelledby="svc-title">
 		<div class="wrap">
-			{
-				services.map((service) => (
-					<article class="svc grid-12" id={service.slug} aria-labelledby={`${service.slug}-title`}>
-						<h2 class="t-head svc__title" id={`${service.slug}-title`}>
-							{shortTitles[service.slug] ?? service.title}
-						</h2>
-						<div class="svc__text">
-							{service.description.split('\n\n').map((paragraph) => (
-								<p class="t-body">{paragraph}</p>
-							))}
-						</div>
-					</article>
-				))
-			}
+			<h1 class="t-display" id="svc-title">Your calling team</h1>
+			<p class="t-lead">From the first dial to the follow-up, we handle the people, tools, and daily work behind your appointments.</p>
+			<a class="btn btn-primary" href="#packages">Compare packages <Icon name="down" /></a>
 		</div>
 	</section>
-
+	<section class="chapter ground-white" aria-label="Our services">
+		<div class="wrap services">
+			{services.map(({slug, icon, title, description}) => (
+				<article id={slug}>
+					<Icon name={icon} />
+					<h2>{title}</h2>
+					<p>{description}</p>
+				</article>
+			))}
+		</div>
+	</section>
 	<Packages />
-
-	<section class="chapter ground-navy why" id="why-americall" data-tone="dark" aria-labelledby="why-title">
-		<div class="wrap">
-			<h2 class="t-head" id="why-title">Why Americall</h2>
-			<ul class="why__list" role="list">
-				{
-					whyAmericallCards.map((card) => (
-						<li class="why__row grid-12">
-							<h3 class="t-lead why__q">{card.title}</h3>
-							<p class="t-body why__a">{card.description}</p>
-						</li>
-					))
-				}
-			</ul>
+	<section class="chapter ground-white" id="why-americall" aria-labelledby="why-title">
+		<div class="wrap why">
+			<div class="media-frame"><img src="/images/industries/solar-installation.webp" srcset="/images/industries/solar-installation-small.webp 640w, /images/industries/solar-installation.webp 1200w" sizes="(min-width: 1440px) 590px, (min-width: 830px) 43vw, 90vw" loading="lazy" width="1200" height="900" alt="A gloved worker carrying a solar panel" /></div>
+			<div>
+				<h2 class="t-head" id="why-title">Why Americall?</h2>
+				{whyAmericallCards.map((card) => <article><h3>{card.title}</h3><p>{card.description}</p></article>)}
+			</div>
 		</div>
 	</section>
-
-	<DemoCoupon />
+	<IndustryLines />
 </BaseLayout>
-
 <style>
-	.svc-photo {
-		grid-column: 1 / -1;
-		margin: 0;
-	}
-
-	.svc-photo img {
-		width: 100%;
-		height: auto;
-		aspect-ratio: 16 / 7;
-		object-fit: cover;
-		object-position: 50% 55%;
-	}
-
-	.svc-photo figcaption {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px 24px;
-		justify-content: space-between;
-		margin-top: 12px;
-	}
-
-	.svc-photo figcaption span {
-		color: var(--ink-2);
-	}
-
-	.svc-photo a {
-		text-underline-offset: 3px;
-	}
-
-	@media (max-width: 767px) {
-		.svc-photo img {
-			aspect-ratio: 4 / 3;
-		}
-	}
-
-	/* The hero photo settles once from first paint, so nothing moves after the page is shown. */
-	@media (prefers-reduced-motion: no-preference) {
-		.svc-photo img {
-			animation: photo-settle 1100ms var(--ease-out) backwards;
-		}
-	}
-
-	@keyframes photo-settle {
-		from {
-			transform: scale(1.04);
-		}
-	}
-
 	.svc-hero {
-		min-height: 0;
-		display: flex;
-		padding-top: var(--pill-clearance);
+		background: linear-gradient(90deg, #03172df5, #03172d88 58%, #03172d44), linear-gradient(#03172d99, transparent 60%), url('/images/industries/residential-solar-large.webp') center 57% / cover;
+		padding-top: calc(var(--pill-clearance) + var(--chapter-pad));
 	}
-
-	.svc-hero__inner {
-		flex: 1;
-		display: flex;
-		flex-direction: column;
-		justify-content: flex-start;
-		gap: 40px;
+	.svc-hero .wrap { display: grid; justify-items: start; gap: 26px; }
+	.svc-hero p { max-width: 44ch; line-height: 1.5; }
+	.services, .why { display: grid; gap: 42px 8%; }
+	.services { --icon: 36px; }
+	.services :global(svg) { color: var(--color-red); }
+	article h2, h3 { font-size: var(--step-lead); font-weight: 750; margin-block: 12px 8px; letter-spacing: -.025em; }
+	article p { color: var(--ink-2); }
+	.why article { margin-top: 20px; }
+	.why .media-frame { border-radius: 20px; position: relative; }
+	.why img { height: 100%; width: 100%; object-fit: cover; }
+	@media (min-width: 830px) {
+		.services, .why { grid-template-columns: 1fr 1fr; }
+		.why img { position: absolute; inset: 0; }
 	}
-
-	.svc-hero h1 {
-		margin-top: 6svh;
+	@media (max-width: 829px) {
+		.svc-hero { background-image: linear-gradient(#03172dbb,#03172dde), url('/images/industries/residential-solar.webp'); }
 	}
-
-	.svc-hero__side {
-		display: grid;
-		gap: 24px;
-		justify-items: start;
-	}
-
-	.svc-hero__side .t-lead {
-		max-width: 32ch;
-	}
-
-	.svc-list {
-		--rule: color-mix(in srgb, var(--color-navy) 14%, transparent);
-	}
-
-	.svc {
-		row-gap: 20px;
-		padding-block: 40px;
-		border-top: 1px solid var(--rule);
-		/* In-page links (#agent-training and so on) land below the fixed pill. */
-		scroll-margin-top: var(--pill-clearance);
-	}
-
-	.svc:first-child {
-		padding-top: 0;
-		border-top: 0;
-	}
-
-	.svc:last-child {
-		padding-bottom: 0;
-	}
-
-	.svc__title {
-		grid-column: 1 / -1;
-		align-self: start;
-		font-size: clamp(1.75rem, 1.1rem + 2vw, 2.75rem);
-	}
-
-	.svc__text {
-		grid-column: 1 / -1;
-		display: grid;
-		gap: 16px;
-		max-width: 60ch;
-	}
-
-	/* One lighter navy band with hairline rows, so it still reads apart from the navy demo section below. */
-	.why {
-		--ground: var(--color-navy-2);
-		--rule: color-mix(in srgb, var(--color-ink-2-dark) 35%, transparent);
-	}
-
-	.why__list {
-		margin: 40px 0 0;
-		padding: 0;
-		list-style: none;
-		border-top: 1px solid var(--rule);
-	}
-
-	.why__row {
-		row-gap: 10px;
-		padding-block: 28px;
-		border-bottom: 1px solid var(--rule);
-	}
-
-	.why__q {
-		grid-column: 1 / -1;
-		font-weight: 700;
-	}
-
-	.why__a {
-		grid-column: 1 / -1;
-		max-width: 62ch;
-	}
-
-	@media (min-width: 768px) {
-		.svc-hero__inner {
-			display: grid;
-			grid-template-columns: repeat(12, minmax(0, 1fr));
-			grid-template-rows: auto auto;
-			gap: var(--gap);
-		}
-
-		.svc-hero h1 {
-			grid-column: 1 / span 6;
-		}
-
-		.svc-hero__side {
-			grid-column: 7 / -1;
-			grid-row: 1;
-			align-self: center;
-			margin-top: 6svh;
-		}
-
-		.svc {
-			padding-block: 56px;
-		}
-
-		.svc__title {
-			grid-column: 1 / span 5;
-		}
-
-		.svc__text {
-			grid-column: 7 / span 6;
-		}
-
-		.why__row {
-			padding-block: 40px;
-		}
-
-		.why__q {
-			grid-column: 1 / span 5;
-		}
-
-		.why__a {
-			grid-column: 7 / span 6;
-		}
+	@media (max-width: 480px) {
+		.svc-hero { background-image: linear-gradient(#03172dbb,#03172dde), url('/images/industries/residential-solar-small.webp'); }
 	}
 </style>

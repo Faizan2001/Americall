@@ -1,16 +1,22 @@
 @import "tailwindcss";
 
-/* Tokens: see UI Redesign/design-system.md §2–4. Components reference these only. */
+@font-face {
+	font-family: Manrope;
+	font-weight: 200 800;
+	font-display: swap;
+	src: url('/fonts/manrope.woff2') format('woff2');
+}
+
 @theme {
-	--color-navy: #02122c;
+	--color-navy: #071c36;
 	--color-white: #ffffff;
-	--color-soft: #f5f7fa;
-	--color-red: #d71920;
+	--color-soft: #f2f6fa;
+	--color-red: #df202c;
 	--color-red-press: #ac1923;
-	--color-ink-2-light: #5b6472;
+	--color-ink-2-light: #4c5e73;
 	--color-ink-2-dark: #b9c3d3;
 	--color-navy-2: #0b2a4a; /* one step lighter dark navy for tiles and hover */
-	--font-sans: "Chivo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+	--font-sans: Manrope, Arial, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 /*
@@ -44,12 +50,12 @@
 
 :root {
 	--step-small: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
-	--step-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
-	--step-lead: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
-	--step-head: clamp(2rem, 1.3rem + 2.8vw, 4rem);
+	--step-body: clamp(1rem, .94rem + .18vw, 1.125rem);
+	--step-lead: clamp(1.15rem, 1rem + .6vw, 1.42rem);
+	--step-head: clamp(2rem, 1.3rem + 2.2vw, 3.25rem);
 	--step-display: clamp(2.75rem, 12vw, 3.5rem);
 
-	--gutter: 16px;
+	--gutter: clamp(18px, 5.5vw, 32px);
 	--gap: 16px;
 	--radius: 16px;
 	--radius-pill: 999px;
@@ -69,9 +75,9 @@
 
 @media (min-width: 768px) {
 	:root {
-		--gutter: 24px;
+		--gutter: 5.5vw;
 		--gap: 24px;
-		--step-display: clamp(3.5rem, 1rem + 6vw, 7.5rem);
+		--step-display: clamp(3.5rem, 1rem + 6vw, 5rem);
 		--pill-top: calc(14px + env(safe-area-inset-top, 0px));
 		--pill-h: 60px;
 		--pill-clearance: calc(var(--pill-top) + var(--pill-h) + 32px);
@@ -80,7 +86,7 @@
 
 @media (min-width: 1280px) {
 	:root {
-		--gutter: 32px;
+		--gutter: 6.25vw;
 	}
 }
 
@@ -95,6 +101,7 @@ html {
 	-webkit-text-size-adjust: 100%;
 	text-size-adjust: 100%;
 	scroll-behavior: smooth;
+	overflow-wrap: anywhere;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -109,8 +116,8 @@ body {
 	color: var(--color-navy);
 	font-family: var(--font-sans);
 	font-size: var(--step-body);
-	font-weight: 400;
-	line-height: 1.5;
+	font-weight: 500;
+	line-height: 1.6;
 	-webkit-font-smoothing: antialiased;
 	-webkit-tap-highlight-color: transparent;
 	overflow-x: clip;
@@ -138,7 +145,11 @@ h4 {
 }
 
 [id] {
-	scroll-margin-top: 96px;
+	scroll-margin-top: var(--pill-clearance);
+}
+
+:is(a, button, summary, input, select, textarea, [tabindex]):focus {
+	scroll-margin-block: var(--pill-clearance) 24px;
 }
 
 :focus-visible {
@@ -229,7 +240,7 @@ h4 {
 }
 
 .wrap {
-	max-width: 1440px;
+	max-width: 1280px;
 	margin-inline: auto;
 }
 
@@ -249,17 +260,17 @@ h4 {
 .t-display,
 .t-head {
 	font-weight: 700;
-	letter-spacing: -0.02em;
-	line-height: 1.04;
+	letter-spacing: -0.045em;
+	line-height: 1.1;
 	text-wrap: balance;
 }
 
 .t-display {
-	font-size: var(--step-display);
+	font-size: min(var(--step-display), 14vw);
 }
 
 .t-head {
-	font-size: var(--step-head);
+	font-size: min(var(--step-head), 13vw);
 }
 
 .t-lead {
@@ -269,7 +280,7 @@ h4 {
 
 .t-body {
 	font-size: var(--step-body);
-	line-height: 1.5;
+	line-height: 1.65;
 }
 
 .t-small {
@@ -291,14 +302,15 @@ h4 {
 	align-items: center;
 	justify-content: center;
 	gap: 10px;
-	min-height: 52px;
+	min-height: 56px;
 	padding: 0 28px;
 	border: 0;
 	border-radius: var(--radius-pill);
 	font: inherit;
-	font-size: var(--step-body);
+	font-size: 1rem;
 	font-weight: 700;
-	line-height: 1;
+	line-height: 1.25;
+	text-align: center;
 	text-decoration: none;
 	cursor: pointer;
 	transition:
@@ -336,7 +348,7 @@ h4 {
 .btn-small {
 	min-height: 44px;
 	padding: 0 20px;
-	font-size: var(--step-small);
+	font-size: .925rem;
 }
 
 /* Standalone text links: a quiet underline is the affordance, no trailing arrow. */
@@ -379,24 +391,9 @@ h4 {
 		transition-duration: 0.01ms !important;
 	}
 
-	::view-transition-old(root),
-	::view-transition-new(root) {
-		animation: none !important;
-	}
-
 	.media-frame img {
 		transform: none !important;
 	}
-}
-
-/* Native page crossfade; normal links and scrolling are untouched, unsupported browsers just navigate. */
-@view-transition {
-	navigation: auto;
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-	animation-duration: 180ms;
 }
 
 .media-frame {
@@ -420,4 +417,17 @@ h4 {
 	.btn:active {
 		transform: scale(0.97);
 	}
+}
+
+/* Keep the reading column clear of landscape display cutouts. */
+@supports (padding-left: env(safe-area-inset-left)) {
+	body :is(.chapter, .pill) {
+		padding-inline: max(var(--gutter), env(safe-area-inset-left), env(safe-area-inset-right));
+	}
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+	:root { --pill-clearance: calc(68px + env(safe-area-inset-top)); }
+	body .pill .pill__bar { min-height: 56px; }
+	body .pill .pill__logo { height: 36px; }
 }

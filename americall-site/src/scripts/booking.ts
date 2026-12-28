@@ -73,15 +73,14 @@ export const detectTimeZone = () => {
 	return match?.id ?? EASTERN;
 };
 
-const toIsoDate = (date: Date) =>
-	`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-
-/* First selectable day: the next weekday after today. Last: about two months out. */
-export const bookingRange = (now = new Date()) => {
-	const first = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-	while (first.getDay() === 0 || first.getDay() === 6) first.setDate(first.getDate() + 1);
-	const last = new Date(now.getFullYear(), now.getMonth(), now.getDate() + BOOKING_WINDOW_DAYS);
-	return { min: toIsoDate(first), max: toIsoDate(last), today: toIsoDate(now) };
+/* Compute calendar days in the selected zone, independent of the device's day and DST. */
+export const bookingRange = (now = new Date(), zone = detectTimeZone()) => {
+	const local = new Date(now.getTime() + offsetMinutes(now.getTime(), zone) * 60000);
+	const day = (delta: number) => new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + delta));
+	const iso = (date: Date) => date.toISOString().slice(0, 10);
+	const first = day(1);
+	while ([0, 6].includes(first.getUTCDay())) first.setUTCDate(first.getUTCDate() + 1);
+	return { min: iso(first), max: iso(day(BOOKING_WINDOW_DAYS)), today: iso(local) };
 };
 
 const zoneLabel = (id: string) => TIME_ZONES.find((zone) => zone.id === id)?.label ?? id;

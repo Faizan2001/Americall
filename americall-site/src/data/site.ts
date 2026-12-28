@@ -8,12 +8,24 @@ export const site = {
 	// Owner decision pending (UI Redesign build-plan Q6). The previous site already showed it.
 	showMailingAddress: true,
 	phone: '',
-	facebook: 'https://www.facebook.com/profile.php?id=61583101135869',
+	// The Page's username link (same Page as profile.php?id=61583101135869, checked 10 Nov 2026).
+	facebook: 'https://www.facebook.com/americallinc',
+	// Paste the company Page links here. An empty link stays hidden everywhere it would appear.
+	linkedin: '',
+	x: '',
 	description:
 		'Americall provides trained calling teams, appointment-setting support, campaign management, and call operations for U.S. service businesses.',
 };
 
+/* Footer, Contact page and search-engine data (sameAs). A link shows only once its URL is filled in above. */
+export const socialLinks = [
+	{ label: 'Facebook', href: site.facebook },
+	{ label: 'LinkedIn', href: site.linkedin },
+	{ label: 'X', href: site.x },
+].filter((link) => link.href);
+
 export const navItems = [
+	{ label: 'How it works', href: '/#how-it-works' },
 	{ label: 'Services', href: '/services/' },
 	{ label: 'Packages', href: '/#packages' },
 	{ label: 'FAQ', href: '/faq/' },
@@ -33,7 +45,7 @@ export const footerPages = [
 export const statements = [
 	{
 		phrase: 'Trained for your offer',
-		text: 'We recruit for communication skills and resilience, then train every agent on your industry, your product and your audience before the first dial.',
+		text: 'Our agents handle calls in English and Spanish. We train them on your offer, your audience and your qualification rules before they call.',
 		ground: 'white',
 	},
 	{
@@ -47,8 +59,8 @@ export const statements = [
 		ground: 'soft',
 	},
 	{
-		phrase: 'One account manager',
-		text: "Every client gets a dedicated account manager, access to the campaign's dialer and the Appointment Master Spreadsheet, so you can see every appointment.",
+		phrase: 'One point of contact',
+		text: "Every client gets a dedicated point of contact, access to the campaign's dialer and the Appointment Master Spreadsheet, so you can see every appointment.",
 		ground: 'navy',
 	},
 ] as const;
@@ -65,27 +77,16 @@ export const processStages = [
 	},
 	{
 		name: 'Calling',
-		text: 'Trained agents work your campaign while managers monitor calls live and coach agents as they go.',
+		text: 'Agents call your leads and check the details that matter to you, from the job type to who makes the decision. Managers listen live and coach agents.',
 	},
 	{
 		name: 'Confirming',
-		text: 'Quality assurance checks each booked appointment, and it is confirmed with the prospect.',
+		text: 'Our quality team checks each booking against your criteria. We call the prospect to confirm the visit and follow up if it needs to move.',
 	},
 	{
 		name: 'Hand-off',
 		text: 'Appointments reach your CRM, scheduling system or shared Google Sheet with qualification notes and call recordings.',
 	},
-];
-
-/*
- * Home hero card: what one hand-off includes. Each line restates the Discovery, Confirming and
- * Hand-off stages above; no new claims, no sample records.
- */
-export const handoffRows = [
-	{ term: 'Booked', text: 'Against your appointment qualification criteria.' },
-	{ term: 'Confirmed', text: 'Quality assurance checks it, and it is confirmed with the prospect.' },
-	{ term: 'Documented', text: 'Qualification notes and the call recording.' },
-	{ term: 'Delivered', text: 'To your CRM, scheduling system or shared Google Sheet.' },
 ];
 
 /* Industries. Healthcare is left out until the owner confirms it (build-plan Q3). */
@@ -95,34 +96,42 @@ export const industries = [
 	{ name: 'HVAC', slug: 'hvac', phrase: 'HVAC' },
 	{ name: 'Real estate', slug: 'real-estate', phrase: 'real estate' },
 	{ name: 'Home improvement', slug: 'home-improvement', phrase: 'home improvement' },
-];
+] as const;
+
+export const examples = {
+	solar: ['Which part of your roof gets the most sun?', 'A sunny ZIP code tells you little about a shaded roof. We ask about the property and leave the final assessment to your installer.'],
+	roofing: ['Do you need a repair or a full replacement?', 'If your crew only takes replacements, a homeowner who needs a patch isn’t a match. We check before booking the estimate.'],
+	hvac: ['Are you looking for a tune-up or a new system?', 'Your team can tell us which jobs to book. We ask about the existing system and what the homeowner wants to change.'],
+	'real-estate': ['When are you hoping to put your home on the market?', 'We check the seller’s timeline so your agent knows whether to plan a listing appointment or a follow-up call.'],
+	'home-improvement': ['Have you chosen a contractor or just the materials?', 'A homeowner who has picked out materials may still be comparing contractors. We find out what decisions are still open.'],
+};
 
 export const services = [
 	{
 		slug: 'dialer-crm',
-		title: 'Dialer and CRM Solutions',
-		description:
-			'The right dialer, the right CRM, and the right numbers make all the difference. Our team manages DID selection and maintenance to protect call quality and maximize answer rates — while seamlessly integrating with the platforms you already use, including VICI Dialer, Calltools, ReadyMode, GoHighLevel, Salesforce, HubSpot, and Zoho CRM. We handle the setup, the upkeep, and the strategy so you can focus on closing.',
+		icon: 'screen',
+		title: 'Dialers and CRMs',
+		description: 'We set up your dialer, manage calling numbers, and connect your CRM. We work with VICI Dialer, CallTools, ReadyMode, GoHighLevel, Salesforce, HubSpot, and Zoho CRM.',
 	},
 	{
 		slug: 'agent-training',
-		title: 'Skilled Agent Recruitment and Training',
-		description:
-			'Building a high-performing call team starts long before the first dial. At Americall, our recruitment process is designed to identify candidates with the right communication skills, resilience, and aptitude for sales — before any training even begins.\n\nFrom there, agents go through a structured onboarding and training program tailored to your industry, your product, and your target audience. The result is a team that understands your business, represents your brand professionally, and knows how to turn a conversation into a confirmed appointment.',
+		icon: 'headset',
+		title: 'Recruiting and training',
+		description: 'We screen agents for communication skills, resilience, and sales aptitude. Before they call, they learn your offer, your customers, and exactly what qualifies as an appointment.',
 	},
 	{
 		slug: 'campaign-management',
-		title: 'Strategic Campaign Management',
-		description:
-			"We don't set campaigns and leave them running. Our team actively manages every aspect of your campaign — from call strategy and script refinement to performance tracking and real-time adjustments. Our managers conduct live monitoring of calls as they happen, stepping in with one-on-one agent coaching during active operations to ensure quality never slips.\n\nThe goal is simple: keep what's working, fix what isn't, and never stop improving.",
+		icon: 'chart',
+		title: 'Campaign management',
+		description: 'Managers listen to calls live, coach agents one-on-one, and track results. They adjust scripts and calling strategy as they learn what works for your audience.',
 	},
 	{
 		slug: 'admin-support',
-		title: 'Dedicated Administrative Support',
-		description:
-			"Every Americall client is assigned a dedicated account manager who serves as their primary point of contact throughout the campaign. From onboarding to ongoing operations, your account manager handles the administrative side of your campaign — coordinating between teams, managing reporting, tracking performance, and ensuring nothing falls through the cracks.\n\nYou'll be given direct access to agent, manager, and admin communication channels, your campaign's dialer, and the Appointment Master Spreadsheet — giving you full visibility into every moving part of your campaign at every stage. You focus on your business. We handle the rest.",
+		icon: 'users',
+		title: 'Account support',
+		description: 'One point of contact coordinates reporting and follow-ups. You can reach the team directly and review appointments in your dialer and the shared Appointment Master Spreadsheet.',
 	},
-];
+] as const;
 
 export const servicePackages = [
 	{
@@ -183,22 +192,22 @@ export const whyAmericallCards = [
 	{
 		title: 'Trained teams',
 		description:
-			'Every agent goes through a rigorous multi-stage recruitment and training process before handling a single call — ensuring only the most prepared, brand-aligned representatives reach your prospects.',
+			'Agents practice your script and learn how to represent your business before they speak to a prospect.',
 	},
 	{
 		title: 'Quality first',
 		description:
-			'Every call is monitored against your exact requirements. Our QA process captures performance data, surfaces coaching opportunities, and feeds directly back to agents — so standards tighten over time, not drift.',
+			'Our quality team checks appointments against your requirements and gives agents feedback on their calls.',
 	},
 	{
 		title: 'Smart campaign management',
 		description:
-			'From scrubbed lead lists and connection-optimized DIDs to real-time agent oversight — we manage every layer of your campaign so your pipeline stays full and your team stays focused on closing.',
+			'We clean up lead lists, manage calling numbers and review live calls so your sales team can focus on appointments.',
 	},
 	{
 		title: 'Industry expertise',
 		description:
-			"Deep specialization across solar, roofing, HVAC, real estate, and home improvement means your agents already understand your buyer's language before the first call is made.",
+			"We work with solar, roofing, HVAC, real estate, and renovation teams. Each campaign uses questions specific to the trade.",
 	},
 ];
 
@@ -260,7 +269,7 @@ export const faqs = [
 	{
 		question: 'What pricing plans does Americall offer?',
 		answer:
-			'Americall offers two flexible pricing structures: fixed monthly plans for predictable, ongoing call handling and outbound campaigns, and pay-per-appointment bulk packages for businesses that prefer to pay based on results. Book a demo for a custom quote tailored to your industry and call volume.',
+			'Choose a monthly team of 2, 5, 10 or 20 agents, or buy appointments in bulk. Request pricing for your industry and expected call volume. You can also email info@americall.io for a quote.',
 	},
 	{
 		question: 'Is there a minimum commitment or contract length?',
@@ -270,22 +279,22 @@ export const faqs = [
 	{
 		question: 'What information do I need to provide to get started?',
 		answer:
-			'You will work with a dedicated account manager who guides you through the process. Typically, we need details about your services, target audience, appointment qualification criteria, and any scripts or talking points you want agents to follow.',
+			'You will work with a dedicated point of contact on our campaign team who guides you through the process. Typically, we need details about your services, target audience, appointment qualification criteria, and any scripts or talking points you want agents to follow.',
 	},
 	{
 		question: 'Will I have a dedicated point of contact?',
 		answer:
-			'Yes. Every Americall client is assigned a dedicated account manager who oversees the campaign, monitors performance, and is available to answer questions or make adjustments as your needs evolve.',
+			'Yes. Every Americall client is assigned a dedicated point of contact on our campaign team who oversees the campaign, monitors performance, and is available to answer questions or make adjustments as your needs evolve. Momentum and larger packages also include a dedicated campaign manager.',
 	},
 	{
 		question: 'What services does Americall provide?',
 		answer:
-			'Americall specializes in two core service areas: outbound calling for proactive telemarketing and appointment setting targeting both B2B and B2C prospects, and inbound call handling with professional agents answering and managing incoming calls on behalf of your business.',
+			'We call consumer and business leads, check them against your criteria and set appointments for your sales team. We handle inbound and outbound calls in English and Spanish.',
 	},
 	{
 		question: 'How quickly can my business get up and running?',
 		answer:
-			'Most clients are fully onboarded and live in under two weeks. Our team works with you to understand your business, build call scripts, and configure the setup so agents are ready to represent your brand from day one.',
+			'Timing depends on your qualification rules, lead lists, scripts and CRM setup. Share your preferred start date on the demo call so we can discuss the steps for your campaign.',
 	},
 	{
 		question: 'How do I receive the appointments your agents book?',
@@ -300,17 +309,17 @@ export const faqs = [
 	{
 		question: 'What industries does Americall work with?',
 		answer:
-			'Americall has deep experience serving solar, roofing, HVAC, and other home improvement companies, as well as healthcare providers and small businesses. Whether you need qualified B2C leads or B2B appointments, agents are trained to represent your industry effectively.',
+			'We work with solar, roofing, HVAC, real estate and home improvement businesses. Tell us which jobs you want to book so we can train agents on your criteria.',
+	},
+	{
+		question: 'How do you prevent poor-fit appointments?',
+		answer:
+			'You define the jobs you take. For example, if you only replace roofs, our agents ask whether the homeowner needs a patch or a full replacement. Our quality team checks the booking and we confirm the visit by phone. You receive qualification notes and the recording.',
 	},
 	{
 		question: 'Can I track campaign performance?',
 		answer:
-			'Absolutely. Your dedicated account manager provides regular performance updates and reporting. You can be given access to the campaign channel on Discord and your VoIP dialer admin dashboard, giving you visibility into call volumes, appointment rates, and campaign outcomes.',
-	},
-	{
-		question: 'What languages do your agents support?',
-		answer:
-			'Americall agents currently provide support in English and Spanish. If you have specific language requirements, speak with your account manager to discuss available options.',
+			'Yes. Your point of contact reports on call volumes, appointments and outcomes. You can also review the dialer and shared appointment spreadsheet.',
 	},
 ];
 
@@ -355,23 +364,27 @@ export const agents = [
 /*
  * Package comparison rows for the redesign (from servicePackages above).
  * Weekly numbers are shown as "targets" pending owner approval (build-plan Q2).
- * Client success manager vs account manager wording pending (build-plan Q5).
+ * "Account manager" is retired: the owner's term is "campaign manager" (30 Oct 2026). Copy calls every
+ * client's contact a "point of contact on our campaign team", because the Launch column below doesn't
+ * include a campaign manager. Whether Launch clients get one is still open (build-plan Q5).
  */
 export const packagePlans = [
-	{ slug: 'launch', name: 'Launch', agents: 2, summary: 'For testing the waters with a two-agent team.' },
-	{ slug: 'momentum', name: 'Momentum', agents: 5, summary: 'For businesses ready to scale with a five-agent team.' },
-	{ slug: 'acceleration', name: 'Acceleration', agents: 10, summary: 'For a full, consistent pipeline from ten dedicated agents.' },
-	{ slug: 'enterprise', name: 'Enterprise', agents: 20, summary: 'For serious volume from twenty dedicated agents.' },
+	{ slug: 'launch', name: 'Launch', agents: 2, summary: 'Start with two agents, appointment checks and a point of contact.' },
+	{ slug: 'momentum', name: 'Momentum', agents: 5, summary: 'Add a dedicated campaign manager to oversee five agents.' },
+	{ slug: 'acceleration', name: 'Acceleration', agents: 10, summary: 'Add dedicated client support and quality control for ten agents.' },
+	{ slug: 'enterprise', name: 'Enterprise', agents: 20, summary: 'Put twenty agents under dedicated quality, campaign and lead management.' },
 ] as const;
 
 export const defaultPlan = 'momentum';
+export const weeklyTargets = [8, 20, 40, 80] as const;
 
 export const packageRows: { label: string; values: [string, string, string, string] }[] = [
 	{ label: 'Trained agents', values: ['2', '5, fully managed', '10, fully managed', '20, fully managed'] },
-	{ label: 'Weekly appointment target', values: ['8 or more', '20 or more', '40 or more', '80 or more'] },
+	{ label: 'Weekly target for qualified appointments', values: weeklyTargets.map(n => n + ' or more') as [string, string, string, string] },
 	{
 		label: 'Appointment quality control',
-		values: ['Not included', 'Included, with agent KPI management', 'Dedicated, with agent KPI management', 'Dedicated manager for quality and agent KPIs'],
+		// Launch: the owner confirmed on 28 Oct 2026 that Launch clients also get QA, confirmation and live coaching.
+		values: ['Included', 'Included, with agent KPI management', 'Dedicated, with agent KPI management', 'Dedicated manager for quality and agent KPIs'],
 	},
 	{ label: 'Campaign manager', values: ['Not included', 'Dedicated', 'Dedicated', 'Dedicated campaign and lead manager'] },
 	{ label: 'Client success manager', values: ['Not included', 'Not included', 'Dedicated', 'Dedicated'] },
@@ -380,12 +393,12 @@ export const packageRows: { label: string; values: [string, string, string, stri
 /*
  * FAQ order by importance to a first-time buyer (indexes into faqs):
  * services, pricing, industries, how appointments arrive, point of contact,
- * commitment, time to launch, integrations, what to provide, tracking, languages.
+ * commitment, time to launch, integrations, what to provide, tracking.
  */
-export const faqOrder = [4, 0, 8, 6, 3, 1, 5, 7, 2, 9, 10];
+export const faqOrder = [4, 9, 0, 8, 6, 3, 1, 5, 7, 2, 10];
 
-/* The five shown on the Home page, first one open. */
-export const homeFaqIndexes = [4, 0, 6, 3, 1];
+/* Quick answers on the homepage. */
+export const homeFaqIndexes = [9, 0, 6, 1];
 
 export const slugify = (text: string) =>
 	text

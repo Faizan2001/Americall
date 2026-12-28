@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import { navItems, site } from '../data/site';
 
 interface Props {
@@ -12,7 +13,7 @@ const isCurrent = (href: string) => !href.includes('#') && currentPath === href;
 <header class="pill" data-pill>
 	<nav class="pill__bar" aria-label="Main">
 		<a class="pill__brand" href="/" aria-label="Americall home">
-			<img class="pill__logo" src="/images/americall-logo-nav.png" alt="Americall" width="262" height="96" />
+			<img class="pill__logo" src="/images/americall-logo-nav.png" fetchpriority="low" alt="Americall" width="262" height="96" />
 		</a>
 		<ul class="pill__links" role="list">
 			{
@@ -25,8 +26,8 @@ const isCurrent = (href: string) => !href.includes('#') && currentPath === href;
 				))
 			}
 		</ul>
-		<a class="btn btn-primary btn-small pill__cta" href="/contact/">
-			<span class="pill__cta-long">Request a demo</span><span class="pill__cta-short">Demo</span>
+		<a class="btn btn-primary btn-small pill__cta" href={currentPath === '/contact/' ? '#demo' : '/contact/'}>
+			<span class="pill__cta-long">Request a free demo</span><span class="pill__cta-short">Free demo</span><Icon name="arrow" />
 		</a>
 		<a class="pill__menu-link" href="#site-map" data-menu-fallback>Menu</a>
 		<button class="pill__menu" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-button hidden>
@@ -46,7 +47,7 @@ const isCurrent = (href: string) => !href.includes('#') && currentPath === href;
 				))
 			}
 		</ul>
-		<a class="btn btn-primary pill__sheet-cta" href="/contact/" data-menu-close>Request a demo</a>
+		<a class="btn btn-primary pill__sheet-cta" href={currentPath === '/contact/' ? '#demo' : '/contact/'} data-menu-close>Request a demo</a>
 		<a class="pill__sheet-mail" href={`mailto:${site.email}`}>{site.email}</a>
 	</div>
 </header>
@@ -55,42 +56,48 @@ const isCurrent = (href: string) => !href.includes('#') && currentPath === href;
 <style>
 	.pill {
 		position: fixed;
+		inset: 0 0 auto;
 		z-index: 60;
-		top: var(--pill-top);
-		left: 50%;
-		width: calc(100% - 32px);
-		transform: translateX(-50%);
-		border-radius: 28px;
+		padding: env(safe-area-inset-top, 0px) var(--gutter) 0;
 		color: var(--color-navy);
-		--focus: var(--color-navy);
-		background-color: rgb(255 255 255 / 0.94);
-		box-shadow: /* taste-skill-ignore: fixed floating bar, the one place a lift shadow is allowed */
-			inset 0 0 0 1px rgb(2 18 44 / 0.08),
-			inset 0 1px 0 rgb(255 255 255 / 0.9),
-			0 10px 30px -14px rgb(2 18 44 / 0.35);
+		transition: transform .38s var(--ease-out);
 	}
-
-	/* Frosted glass where supported; navy text on it stays at least 8:1 over every section colour. */
-	@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-		.pill {
-			background-color: rgb(255 255 255 / 0.72);
-			-webkit-backdrop-filter: blur(14px) saturate(1.4);
-			backdrop-filter: blur(14px) saturate(1.4);
-		}
+	.pill::before {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		inset: 0;
+		background: white;
+		box-shadow: 0 1px 0 #071c3614;
+		transition: inset .42s var(--ease-out), border-radius .32s, box-shadow .38s;
 	}
-
-	.pill.is-open {
-		background-color: rgb(255 255 255 / 0.97);
+	.pill__bar { transition: min-height .38s var(--ease-out), max-width .38s var(--ease-out), padding .38s var(--ease-out); }
+	.pill__logo { transition: height .38s var(--ease-out); }
+	.pill.floating { transform: translateY(10px); }
+	.pill.floating::before {
+		inset: env(safe-area-inset-top) max(9px, (100% - 1270px)/2) 0;
+		border-radius: 40px;
+		box-shadow: 0 6px 28px #031d3924, 0 1px 3px #031d3914;
 	}
-
+	.pill.floating .pill__bar { min-height: 60px; padding-inline: 6px 0; }
+	.pill.floating .pill__logo { height: 34px; }
+	@media (min-width: 64em) {
+		.pill.floating .pill__bar { min-height: 68px; padding-inline: 22px 4px; max-width: 1240px; }
+		.pill.floating .pill__logo { height: 42px; }
+	}
+	@media (max-height: 480px) {
+		.pill.floating { transform: translateY(4px); }
+		.pill.floating .pill__bar { min-height: 56px; }
+	}
 	.pill__bar {
+		max-width: 1280px;
+		margin-inline: auto;
 		display: flex;
 		align-items: center;
-		gap: 10px;
-		height: var(--pill-h);
-		padding: 6px 6px 6px 12px;
+		gap: 8px;
+		min-height: 74px;
 	}
-
+	.pill__cta { text-align: center; min-height: 44px; padding-inline: 14px; font-size: .875rem; gap: 6px; }
 	.pill__brand {
 		display: inline-flex;
 		align-items: center;
@@ -104,7 +111,7 @@ const isCurrent = (href: string) => !href.includes('#') && currentPath === href;
 
 	.pill__logo {
 		width: auto;
-		height: 40px;
+		height: clamp(38px, 10vw, 46px);
 	}
 
 	.pill__links {
@@ -112,14 +119,14 @@ const isCurrent = (href: string) => !href.includes('#') && currentPath === href;
 		margin: 0;
 		padding: 0;
 		list-style: none;
-		gap: 28px;
+		gap: clamp(22px, 2.7vw, 44px);
 	}
 
 	.pill__links a {
 		display: inline-flex;
 		align-items: center;
 		min-height: 44px;
-		font-size: var(--step-small);
+		font-size: .96rem;
 		font-weight: 700;
 		text-decoration: none;
 		color: inherit;
@@ -146,12 +153,13 @@ const isCurrent = (href: string) => !href.includes('#') && currentPath === href;
 		align-items: center;
 		min-height: 44px;
 		padding: 0 12px;
-		font-size: var(--step-small);
+		font-size: .96rem;
 		font-weight: 700;
 		color: inherit;
 	}
 
 	.pill__menu {
+		flex: none;
 		display: inline-grid;
 		place-items: center;
 		width: 44px;
@@ -202,9 +210,10 @@ const isCurrent = (href: string) => !href.includes('#') && currentPath === href;
 	}
 
 	.pill__sheet {
-		max-height: calc(100svh - var(--pill-top) - var(--pill-h) - 24px);
+		max-height: calc(100dvh - 76px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+		overscroll-behavior: contain;
 		overflow-y: auto;
-		padding: 4px 14px 18px;
+		padding: 4px 0 18px;
 		transform-origin: top center;
 		animation: sheet-in 200ms var(--ease-out);
 	}
@@ -246,7 +255,7 @@ const isCurrent = (href: string) => !href.includes('#') && currentPath === href;
 		justify-content: center;
 		min-height: 44px;
 		margin-top: 8px;
-		font-size: var(--step-small);
+		font-size: .96rem;
 		font-weight: 700;
 		color: inherit;
 	}
@@ -277,21 +286,17 @@ const isCurrent = (href: string) => !href.includes('#') && currentPath === href;
 		display: none;
 	}
 
-	@media (min-width: 768px) {
-		.pill {
-			width: min(880px, 100% - 48px);
-			border-radius: var(--radius-pill);
-		}
-
-		.pill__bar {
-			gap: 28px;
-			padding: 8px 8px 8px 16px;
-		}
-
-		.pill__links {
-			display: flex;
-		}
-
+	@media (max-width: 359px) {
+		.pill__cta { padding-inline: 10px; font-size: min(.875rem, 5.5vw); }
+		.pill__cta :global(svg) { display: none; }
+		.pill__bar { gap: 2px; }
+	}
+	@media (min-width: 64em) {
+		.pill__bar { min-height: 90px; justify-content: space-between; }
+		.pill__logo { height: 54px; }
+		.pill__brand { margin-right: 0; }
+		.pill__cta { padding-inline: 23px; min-height: 48px; font-size: .95rem; gap: 12px; }
+		.pill__links { display: flex; }
 		.pill__cta-long {
 			display: inline;
 		}
@@ -302,14 +307,6 @@ const isCurrent = (href: string) => !href.includes('#') && currentPath === href;
 		.pill__sheet,
 		.pill-scrim {
 			display: none !important;
-		}
-	}
-
-	@media (prefers-reduced-transparency: reduce) {
-		.pill {
-			-webkit-backdrop-filter: none;
-			backdrop-filter: none;
-			background-color: var(--color-white);
 		}
 	}
 
@@ -329,6 +326,14 @@ const isCurrent = (href: string) => !href.includes('#') && currentPath === href;
 	const label = document.querySelector<HTMLElement>('[data-menu-label]');
 
 	if (pill && button && sheet && scrim && fallback) {
+		// Separate thresholds keep the floating navigation steady on small scroll reversals.
+		const updatePill = () => {
+			const threshold = pill.classList.contains('floating') ? 28 : 76;
+			pill.classList.toggle('floating', sheet.hidden && window.scrollY > threshold);
+		};
+		updatePill();
+		window.addEventListener('scroll', updatePill, { passive: true });
+		window.addEventListener('pageshow', updatePill);
 		fallback.hidden = true;
 		fallback.style.display = 'none';
 		button.hidden = false;
@@ -340,7 +345,7 @@ const isCurrent = (href: string) => !href.includes('#') && currentPath === href;
 			if (label) label.textContent = 'Open menu';
 			sheet.hidden = true;
 			scrim.hidden = true;
-			pill.classList.remove('is-open');
+			updatePill();
 			document.documentElement.style.overflow = '';
 			outside().forEach((el) => el.removeAttribute('inert'));
 			if (returnFocus) button.focus();
@@ -351,7 +356,7 @@ const isCurrent = (href: string) => !href.includes('#') && currentPath === href;
 			if (label) label.textContent = 'Close menu';
 			sheet.hidden = false;
 			scrim.hidden = false;
-			pill.classList.add('is-open');
+			updatePill();
 			document.documentElement.style.overflow = 'hidden';
 			outside().forEach((el) => el.setAttribute('inert', ''));
 			sheet.querySelector<HTMLElement>('a')?.focus();
@@ -375,7 +380,8 @@ const isCurrent = (href: string) => !href.includes('#') && currentPath === href;
 				}
 			}
 		});
-		window.matchMedia('(min-width: 768px)').addEventListener('change', (event) => {
+		window.addEventListener('pagehide', () => close(false));
+		window.matchMedia('(min-width: 64em)').addEventListener('change', (event) => {
 			if (event.matches) close(false);
 		});
 	}
